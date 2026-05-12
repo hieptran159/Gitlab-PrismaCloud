@@ -1,0 +1,34 @@
+stages:
+  - scan
+  - deploy
+
+variables:
+  PRISMA_API_URL: https://api.sg.prismacloud.io
+
+  APP_REPO_URL: "gitlab.hipe.id.vn:8443/dev-sec/forum.git"
+  SCAN_DIR: "app-source"
+  CHECKOV_CMD: "checkov -d . -o cli -o junitxml --output-file-path console,prismacloud.xml"
+
+# ============================================
+# SECURITY SCAN
+# ============================================
+prisma-cloud:
+  stage: scan
+  tags:
+    - build
+  image:
+    name: bridgecrew/checkov:latest
+    entrypoint: [""]
+  script:
+    # Clone repo
+    - git clone https://oauth2:${APP_REPO_TOKEN}@${APP_REPO_URL}
+
+    # Scan 
+    - $CHECKOV_CMD
+  artifacts:
+    reports:
+      junit: prismacloud.xml
+    paths:
+      - prismacloud.xml
+    when: always
+  allow_failure: true
